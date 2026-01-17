@@ -1,0 +1,25 @@
+{
+  "name": "discord-n8n-bot",
+  "version": "1.0.0",
+  "description": "Discord bot that sends messages to n8n webhooks",
+  "main": "src/bot.js",
+  "scripts": {
+    "start": "node src/bot.js",
+    "dev": "node --watch src/bot.js"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "n8n",
+    "webhook"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "axios": "^1.7.9"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
