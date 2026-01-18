@@ -3,7 +3,8 @@ const axios = require('axios');
 
 // Load environment variables
 const DISCORD_TOKEN = process.env.DISCORD_BOT_TOKEN;
-const N8N_WEBHOOK_URL = process.env.N8N_WEBHOOK_URL;
+const WEBHOOK_URL = process.env.WEBHOOK_URL;
+const DISCORD_CHANNEL_ID = process.env.DISCORD_CHANNEL_ID;
 
 // Validate environment variables
 if (!DISCORD_TOKEN) {
@@ -11,8 +12,13 @@ if (!DISCORD_TOKEN) {
   process.exit(1);
 }
 
-if (!N8N_WEBHOOK_URL) {
-  console.error('N8N_WEBHOOK_URL is not set in environment variables');
+if (!WEBHOOK_URL) {
+  console.error('WEBHOOK_URL is not set in environment variables');
+  process.exit(1);
+}
+
+if (!DISCORD_CHANNEL_ID) {
+  console.error('DISCORD_CHANNEL_ID is not set in environment variables');
   process.exit(1);
 }
 
@@ -35,6 +41,9 @@ client.once('clientReady', () => {
 client.on('messageCreate', async (message) => {
   // Ignore messages from bots
   if (message.author.bot) return;
+
+  // Ignore messages not from the specified channel
+  if (message.channelId !== DISCORD_CHANNEL_ID) return;
 
   console.log(`Received message from ${message.author.tag}: ${message.content}`);
 
@@ -67,17 +76,17 @@ client.on('messageCreate', async (message) => {
       })),
     };
 
-    // Send webhook to n8n
-    console.log('Sending webhook to n8n...');
-    axios.post(N8N_WEBHOOK_URL, payload, {
+    // Send webhook
+    console.log('Sending webhook...');
+    axios.post(WEBHOOK_URL, payload, {
       timeout: 10000, // 10 seconds timeout
       headers: {
         'Content-Type': 'application/json',
       },
     }).then(() => {
-      console.log('n8n webhook sent successfully');
+      console.log('Webhook sent successfully');
     }).catch((error) => {
-      console.error('Error sending webhook to n8n:', error.message);
+      console.error('Error sending webhook:', error.message);
     });
 
   } catch (error) {

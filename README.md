@@ -1,13 +1,11 @@
-# Discord Bot with n8n Integration
+# Discord Webhook Bot
 
-A Discord bot that reads messages from channels and sends them to n8n webhooks for processing. The bot runs in a Docker container and can be built and deployed using GitHub Actions.
+A Discord bot that reads messages from channels and sends them to a webhook for processing. The bot runs in a Docker container and can be built and deployed using GitHub Actions.
 
 ## Features
 
 - Monitors Discord channels for new messages
-- Sends message data to n8n webhook
-- Receives and processes n8n responses
-- Optionally replies to Discord messages based on n8n response
+- Sends message data to a webhook
 - Runs in Docker container
 - Automated builds with GitHub Actions
 - Published to GitHub Container Registry
@@ -16,7 +14,7 @@ A Discord bot that reads messages from channels and sends them to n8n webhooks f
 
 - Docker and Docker Compose
 - Discord Bot Token ([Create a bot](https://discord.com/developers/applications))
-- n8n instance with webhook URL
+- Webhook URL to receive message notifications
 
 ## Quick Start
 
@@ -39,7 +37,8 @@ Edit `.env` and fill in your values:
 
 ```env
 DISCORD_BOT_TOKEN=your_discord_bot_token_here
-N8N_WEBHOOK_URL=https://your-n8n-instance.com/webhook/your-webhook-id
+DISCORD_CHANNEL_ID=your_discord_channel_id_here
+WEBHOOK_URL=https://your-webhook-url.com/webhook-endpoint
 ```
 
 ### 3. Run with Docker Compose
@@ -74,12 +73,16 @@ docker-compose down
 8. Select bot permissions: `View Channels`, `Send Messages`, `Read Message History`
 9. Copy the generated URL and invite the bot to your server
 
-## n8n Webhook Setup
+## Webhook Configuration
 
-1. In your n8n workflow, add a **Webhook** node
-2. Set the HTTP Method to `POST`
-3. Copy the webhook URL (Production URL)
-4. Add the URL to your `.env` file
+Configure your webhook endpoint to receive Discord message notifications at the URL specified in the `WEBHOOK_URL` environment variable. The bot will send message data to this endpoint whenever a message is received in the monitored channel.
+
+## Channel Configuration
+
+The bot monitors a specific Discord channel. To find your channel ID:
+1. Enable Developer Mode in Discord (User Settings → Advanced → Developer Mode)
+2. Right-click on the channel and select "Copy Channel ID"
+3. Add the ID to your `.env` file as `DISCORD_CHANNEL_ID`
 
 ## Message Payload Structure
 
@@ -179,7 +182,8 @@ npm run dev
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DISCORD_BOT_TOKEN` | Yes | Your Discord bot token |
-| `N8N_WEBHOOK_URL` | Yes | Your n8n webhook URL |
+| `DISCORD_CHANNEL_ID` | Yes | The Discord channel ID to monitor for messages |
+| `WEBHOOK_URL` | Yes | Your webhook URL to receive message notifications |
 
 ## Troubleshooting
 
@@ -187,13 +191,14 @@ npm run dev
 
 - Check that MESSAGE CONTENT INTENT is enabled
 - Verify the bot has permissions in the channel
+- Verify the DISCORD_CHANNEL_ID is correct
 - Check Docker logs: `docker-compose logs -f`
 
 ### Webhook errors
 
-- Verify your n8n webhook URL is correct
-- Check that the webhook is activated in n8n
-- Check n8n logs for incoming requests
+- Verify your webhook URL is correct
+- Ensure your webhook endpoint is accessible
+- Check webhook logs for incoming requests
 
 ### GitHub Actions fails
 
